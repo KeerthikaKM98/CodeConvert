@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Environments / tooling
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# uv
+# (uv.lock IS committed; the virtualenv is not)
+
+# Secrets / local vault (never commit)
+.env
+*.local
+vault/
+*.key
+*.pem
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

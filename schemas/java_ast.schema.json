@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://code-convertion.dev/schemas/java_ast.schema.json",
+  "title": "code-convertion Java AST Envelope v0",
+  "description": "Versioned, type-resolved Java AST emitted by the Java parsing sidecar (ADR-0006) and consumed by the Python orchestrator. The sidecar (production: JavaParser + SymbolSolver; spike: JDK compiler API) writes this shape; the inbound Spring adapter lifts it into the framework-agnostic IR (ir.schema.json). Structural nodes are strict (additionalProperties=false) to catch resolver mistakes early. Every resolvable reference carries a *_resolved flag so downstream stages know what the symbol solver could and could not bind.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["java_ast_version", "source", "types"],
+  "properties": {
+    "java_ast_version": { "$ref": "#/$defs/semver" },
+    "generated_by": { "type": "string" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root", "files_parsed"],
+      "properties": {
+        "root": { "type": "string" },
+        "files_parsed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "resolution_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "types": { "type": "integer", "minimum": 0 },
+        "diagnostic_errors": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "types": { "type": "array", "items": { "$ref": "#/$defs/type" } },
+    "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" } }
+  },
+  "$defs": {
+    "semver": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "resolved"],
+      "properties": {
+        "type": { "type": "string" },
+        "resolved": { "type": "boolean" }
+      }
+    },
+    "annotationRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "resolved"],
+      "properties": {
+        "name": { "type": "string" },
+        "resolved": { "type": "boolean" }
+      }
+    },
+    "sourceSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "start_line", "end_line"],
+      "properties": {
+        "file": { "type": "string" },
+        "start_line": { "type": "integer", "minimum": 1 },
+        "start_col": { "type": "integer", "minimum": 0 },
+        "end_line": { "type": "integer", "minimum": 1 },
+        "end_col": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["qualified_name", "simple_name", "package", "kind", "modifiers"],
+      "properties": {
+        "qualified_name": { "type": "string" },
+        "simple_name": { "type": "string" },
+        "package": { "type": "string" },
+        "kind": { "enum": ["class", "interface", "enum", "record", "annotation"] },
+        "modifiers": { "type": "array", "items": { "type": "string" } },
+        "superclass": { "type": ["string", "null"] },
+        "superclass_resolved": { "type": "boolean" },
+        "interfaces": { "type": "array", "items": { "$ref": "#/$defs/ref" } },
+        "type_parameters": { "type": "array", "items": { "type": "string" } },
+        "annotations": { "type": "array", "items": { "$ref": "#/$defs/annotationRef" } },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/field" } },
+        "enum_constants": { "type": "array", "items": { "type": "string" } },
+        "methods": { "type": "array", "items": { "$ref": "#/$defs/method" } },
+        "nested_types": { "type": "array", "items": { "$ref": "#/$defs/type" } }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "type_resolved"],
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "type_resolved": { "type": "boolean" },
+        "modifiers": { "type": "array", "items": { "type": "string" } },
+        "annotations": { "type": "array", "items": { "$ref": "#/$defs/annotationRef" } }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "return_type", "return_type_resolved"],
+      "properties": {
+        "name": { "type": "string" },
+        "return_type": { "type": "string" },
+        "return_type_resolved": { "type": "boolean" },
+        "parameters": { "type": "array", "items": { "$ref": "#/$defs/param" } },
+        "throws": { "type": "array", "items": { "type": "string" } },
+        "modifiers": { "type": "array", "items": { "type": "string" } },
+        "annotations": { "type": "array", "items": { "$ref": "#/$defs/annotationRef" } },
+        "source_span": { "$ref": "#/$defs/sourceSpan" },
+        "body_source": { "type": ["string", "null"] }
+      }
+    },
+    "param": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "type_resolved": { "type": "boolean" }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["severity", "message"],
+      "properties": {
+        "severity": { "type": "string" },
+        "code": { "type": ["string", "null"] },
+        "message": { "type": ["string", "null"] },
+        "file": { "type": ["string", "null"] },
+        "line": { "type": ["integer", "number", "null"] }
+      }
+    }
+  }
+}

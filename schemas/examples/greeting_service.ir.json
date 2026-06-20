@@ -1,0 +1,203 @@
+{
+  "ir_version": "1.0.0",
+  "generated_by": "code-convertion 0.1.0 (sample fixture)",
+  "source": {
+    "language": "java",
+    "language_version": "17",
+    "build_system": "maven"
+  },
+  "project": {
+    "name": "greeting-service",
+    "root_package": "com.example.greeting"
+  },
+  "modules": [
+    {
+      "name": "greeting-service",
+      "path": ".",
+      "classes": [
+        {
+          "name": "GreetingController",
+          "kind": "class",
+          "package": "com.example.greeting.web",
+          "stereotype": "controller",
+          "modifiers": ["public"],
+          "annotations": [
+            { "name": "RestController", "attributes": {} },
+            { "name": "RequestMapping", "attributes": { "value": "/api" } }
+          ],
+          "dependencies": [
+            {
+              "name": "greetingService",
+              "type": { "name": "GreetingService" },
+              "injection": "constructor"
+            }
+          ],
+          "methods": [
+            {
+              "name": "greet",
+              "return_type": {
+                "name": "ResponseEntity",
+                "type_args": [{ "name": "GreetingResponse" }]
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": { "name": "String" },
+                  "annotations": [{ "name": "PathVariable", "attributes": {} }]
+                }
+              ],
+              "modifiers": ["public"],
+              "annotations": [
+                { "name": "GetMapping", "attributes": { "value": "/greetings/{name}" } }
+              ],
+              "route": {
+                "http_method": "GET",
+                "path": "/api/greetings/{name}",
+                "produces": ["application/json"],
+                "path_variables": [{ "name": "name", "type": { "name": "String" }, "required": true }],
+                "request_body": null
+              },
+              "body": {
+                "representation": "statements",
+                "source_excerpt": "return ResponseEntity.ok(new GreetingResponse(greetingService.greet(name)));",
+                "statements": [
+                  {
+                    "kind": "return",
+                    "text": "return ResponseEntity.ok(new GreetingResponse(greetingService.greet(name)));"
+                  }
+                ]
+              },
+              "confidence": null
+            }
+          ]
+        },
+        {
+          "name": "GreetingService",
+          "kind": "class",
+          "package": "com.example.greeting.service",
+          "stereotype": "service",
+          "modifiers": ["public"],
+          "annotations": [{ "name": "Service", "attributes": {} }],
+          "fields": [
+            {
+              "name": "GREETING_PREFIX",
+              "type": { "name": "String" },
+              "modifiers": ["private", "static", "final"],
+              "initializer": { "kind": "literal", "literal_type": "String", "value": "Hello, " }
+            },
+            {
+              "name": "apiKey",
+              "type": { "name": "String" },
+              "modifiers": ["private"],
+              "annotations": [
+                { "name": "Value", "attributes": { "value": "${greeting.api-key}" } }
+              ],
+              "initializer": null
+            },
+            {
+              "name": "LEGACY_TOKEN",
+              "type": { "name": "String" },
+              "modifiers": ["private", "static", "final"],
+              "initializer": {
+                "kind": "placeholder",
+                "token": "__SECRET_001__",
+                "value_type": "String",
+                "classification": "secret"
+              }
+            }
+          ],
+          "methods": [
+            {
+              "name": "greet",
+              "return_type": { "name": "String" },
+              "parameters": [{ "name": "name", "type": { "name": "String" } }],
+              "modifiers": ["public"],
+              "body": {
+                "representation": "opaque",
+                "source_excerpt": "return GREETING_PREFIX + name + \"!\";"
+              },
+              "confidence": null
+            }
+          ]
+        },
+        {
+          "name": "Greeting",
+          "kind": "class",
+          "package": "com.example.greeting.domain",
+          "stereotype": "entity",
+          "modifiers": ["public"],
+          "annotations": [
+            { "name": "Entity", "attributes": {} },
+            { "name": "Table", "attributes": { "name": "greetings" } }
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "type": { "name": "Long" },
+              "modifiers": ["private"],
+              "annotations": [
+                { "name": "Id", "attributes": {} },
+                { "name": "GeneratedValue", "attributes": {} }
+              ]
+            },
+            { "name": "message", "type": { "name": "String" }, "modifiers": ["private"] }
+          ],
+          "persistence": {
+            "table": "greetings",
+            "id_fields": ["id"],
+            "columns": [
+              {
+                "name": "id",
+                "column_name": "id",
+                "type": { "name": "Long" },
+                "nullable": false,
+                "primary_key": true
+              },
+              {
+                "name": "message",
+                "column_name": "message",
+                "type": { "name": "String" },
+                "nullable": false
+              }
+            ],
+            "relationships": []
+          }
+        },
+        {
+          "name": "GreetingRepository",
+          "kind": "interface",
+          "package": "com.example.greeting.repo",
+          "stereotype": "repository",
+          "modifiers": ["public"],
+          "extends": {
+            "name": "JpaRepository",
+            "type_args": [{ "name": "Greeting" }, { "name": "Long" }]
+          },
+          "methods": [
+            {
+              "name": "findByMessage",
+              "return_type": {
+                "name": "Optional",
+                "type_args": [{ "name": "Greeting" }]
+              },
+              "parameters": [{ "name": "message", "type": { "name": "String" } }],
+              "modifiers": ["public", "abstract"],
+              "body": { "representation": "opaque" }
+            }
+          ]
+        },
+        {
+          "name": "GreetingResponse",
+          "kind": "record",
+          "package": "com.example.greeting.web",
+          "stereotype": "dto",
+          "modifiers": ["public"],
+          "fields": [
+            { "name": "message", "type": { "name": "String" }, "modifiers": ["private", "final"] }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagnostics": []
+}

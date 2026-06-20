@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Production build for the Java parsing sidecar (ADR-0006).
+  Produces a shaded fat-jar that resolves types with JavaParser + SymbolSolver and emits
+  the java_ast.schema.json envelope. Implementation of JavaAstParser is story 3.1.
+  Build:  mvn -q -DskipTests package   ->   target/java-sidecar.jar
+  Run:    java -jar target/java-sidecar.jar <source-root> out.java_ast.json
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>dev.codeconvertion</groupId>
+  <artifactId>java-sidecar</artifactId>
+  <version>0.1.0</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <javaparser.version>3.26.2</javaparser.version>
+  </properties>
+
+  <dependencies>
+    <!-- JavaParser core + SymbolSolver: parses modern Java independent of the running JVM
+         and resolves symbols/types/generics/inheritance against a configured TypeSolver. -->
+    <dependency>
+      <groupId>com.github.javaparser</groupId>
+      <artifactId>javaparser-symbol-solver-core</artifactId>
+      <version>${javaparser.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>java-sidecar</finalName>
+    <plugins>
+      <!-- Shade into a single runnable fat-jar so run time needs no Maven/network. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>dev.codeconvertion.javaast.JavaAstParser</mainClass>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

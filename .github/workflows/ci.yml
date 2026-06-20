@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# The automated gate. In a vibe-coded build this gate IS the reviewer:
+# nothing merges on a red gate. Sprint 2.1 (R3) adds (a) a Python floor+ceiling
+# matrix so `requires-python >= 3.11` is actually verified, and (b) a JDK so the
+# Java sidecar spike is compiled and exercised in CI instead of only locally.
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install Python ${{ matrix.python }}
+        run: uv python install ${{ matrix.python }}
+
+      - name: Set up JDK (for the Java sidecar)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - name: Sync dependencies (incl. dev group)
+        run: uv sync --dev
+
+      - name: Compile the Java sidecar spike (catch rot)
+        run: javac -d "${{ runner.temp }}/spike-classes" java-sidecar/spike/JavaAstSpike.java
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format (check only)
+        run: uv run ruff format --check .
+
+      - name: Mypy (strict)
+        run: uv run mypy
+
+      - name: Pytest (incl. JDK-backed sidecar tests)
+        run: uv run pytest
